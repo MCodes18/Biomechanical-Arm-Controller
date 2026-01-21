@@ -114,8 +114,6 @@ It serves as a computational study of how biological constraints influence movem
 
 Moving or dynamic targets
 
-Signal-dependent noise in muscle activations
-
 Learning-based gain adaptation
 
 Extension to 3D arm models
