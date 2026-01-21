@@ -1,0 +1,11 @@
+
+*.docx
+humanoid.py
+humanoid.xml
+muscle_arm.py
+test_mujoco.py
+venv/
+
+.DS_Store
+__pycache__/
+*.pyc

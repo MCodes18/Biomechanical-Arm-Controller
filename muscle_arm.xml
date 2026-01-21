@@ -1,0 +1,70 @@
+<mujoco model="biomechanical_arm">
+  <option timestep="0.005" gravity="0 0 -1.5"/>
+  
+  <default>
+    <joint damping="4"/>
+    <muscle ctrllimited="true" ctrlrange="0 1"/>
+  </default>
+
+  <worldbody>
+    <light diffuse=".8 .8 .8" pos="0 0 3" dir="0 0 -1"/>
+    <geom type="plane" size="3 3 0.1" rgba="0.9 0.9 0.9 1"/>
+
+    <!--Target-->
+    <body name="target" pos="0.45 0 0.65" mocap="true"> <!--Mocap=true -> controlled by python, not physics-->
+      <geom type="sphere" size="0.05" rgba="1 0 0 0.8" contype="0" conaffinity="0"/>
+    </body>
+    
+    <!--Base-->
+    <body name="base" pos="0 0 0.5"> <!--Stationary support where the arm is fixed to-->
+      <geom type="cylinder" size="0.08 0.15" rgba="0.4 0.4 0.4 1"/>
+      
+      <!--Upper Arm- horizontal, pointing forward-->
+      <body name="upper_arm" pos="0 0 0.15">
+        <joint name="shoulder" type="hinge" axis="0 1 0" range="-70 70" damping="4"/>
+        <geom name="upper_geom" type="capsule" fromto="0 0 0  0.22 0 0" size="0.035" rgba="0.9 0.3 0.3 1"/>
+        
+        <!--Forearm- continues forward-->
+        <body name="forearm" pos="0.22 0 0">
+          <joint name="elbow" type="hinge" axis="0 1 0" range="-120 10" damping="4"/> <!--Elbows bends a lot and barely straightens fully mimicking human anatomy-->
+          <geom name="forearm_geom" type="capsule" fromto="0 0 0  0.18 0 0" size="0.028" rgba="0.3 0.3 0.9 1"/>
+          
+          <!--Hand- at end of forearm-->
+          <body name="hand" pos="0.18 0 0">
+            <geom type="sphere" size="0.03" rgba="1 0.9 0 1"/>
+            <site name="fingertip" pos="0.035 0 0" size="0.018" rgba="0 1 0 1"/> <!--Marker, not physical mass to compute Jacobians-->
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <!--Shoulder muscles-->
+    <fixed name="shoulder_flexor_tendon">
+      <joint joint="shoulder" coef="1"/>
+    </fixed>
+    <fixed name="shoulder_extensor_tendon">
+      <joint joint="shoulder" coef="-1"/>
+    </fixed>
+    
+    <!--Elbow muscles -->
+    <fixed name="elbow_flexor_tendon">
+      <joint joint="elbow" coef="-1"/>
+    </fixed>
+    <fixed name="elbow_extensor_tendon">
+      <joint joint="elbow" coef="1"/>
+    </fixed>
+  </tendon>
+
+  <actuator> <!--force-> maximum strength, range-> muscle length tolerance, preventing instability and timeconst-> activation delay-->
+    <muscle name="shoulder_flexor" tendon="shoulder_flexor_tendon" 
+            force="100" range="0.96 1.04" timeconst="0.01 0.04"/>
+    <muscle name="shoulder_extensor" tendon="shoulder_extensor_tendon" 
+            force="100" range="0.96 1.04" timeconst="0.01 0.04"/>
+    <muscle name="elbow_flexor" tendon="elbow_flexor_tendon" 
+            force="80" range="0.96 1.04" timeconst="0.015 0.05"/>
+    <muscle name="elbow_extensor" tendon="elbow_extensor_tendon" 
+            force="80" range="0.96 1.04" timeconst="0.015 0.05"/>
+  </actuator>
+</mujoco>
